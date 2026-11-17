@@ -47,7 +47,7 @@ Définir les relations entre comptes, documents, versions, analyses, traitements
 - [x] Concevoir les données (spec) : `/architect modèle de données`
 - [ ] Construire la fondation de persistance : `/develop modèle de données`
   - [x] Valider le parcours compte, CV, réservation, traitement et débit avec isolation des utilisateurs (AC-1, AC-5, AC-6, AC-7, AC-8, AC-12)
-  - [ ] Compléter variantes, brouillons, imports, versions, présentation et conflits de modification (AC-2, AC-3, AC-4, AC-12)
+  - [x] Compléter variantes, brouillons, imports, versions, présentation et conflits de modification (AC-2, AC-3, AC-4, AC-12)
   - [ ] Construire les contrats du catalogue, des achats, des remboursements et de l’audit (AC-5, AC-6, AC-7, AC-10, AC-11)
   - [ ] Vérifier suppression, purge, reprises et événements financiers tardifs (AC-1, AC-8, AC-9, AC-11)
   - [ ] Générer les types et valider les contrats PostgreSQL sans régression du socle (AC-1 à AC-12)
@@ -56,7 +56,7 @@ Définir les relations entre comptes, documents, versions, analyses, traitements
 - [ ] Revue indépendante : `/check review modèle de données`
 - [ ] Documenter : `/document modèle de données`
 
-**État au 2026-11-17 :** premier jalon construit et validé sur PostgreSQL local, avec deux migrations appliquées, types générés, huit groupes de validations synthétiques et contrôles existants réussis. Le code du worker est exécuté sous le rôle `foundation_worker` dans la validation locale ; aucun déploiement distant ni fournisseur IA réel n’est validé. La spécification est `In Progress`. Les quatre jalons suivants et les étapes de vérification, tests et revue restent ouverts. Voir la [checklist du premier jalon](../specs/0002-modele-donnees/verify.md).
+**État au 2026-11-17 :** les deux premiers jalons sont construits sur PostgreSQL local, avec quatre migrations appliquées, types générés et dix groupes de validations synthétiques réussis. Le second couvre variantes, offres, restauration, décisions, originaux et adoption d’import avec protection du brouillon courant. Les contrôles de types, lint, format, tests, build et validations ciblées du socle réussissent. Aucun déploiement distant, moteur d’import réel ni fournisseur IA n’est validé. La spécification reste `In Progress` ; les jalons financiers, suppression et consolidation restent ouverts. La [checklist du premier jalon](../specs/0002-modele-donnees/verify.md) ne couvre que sa portée initiale.
 
 **Code :** [migrations](../../supabase/migrations/), [contrat CV](../../packages/contracts/src/cv.ts), [traitement synthétique](../../apps/worker/src/model.ts), [validation PostgreSQL locale](../../scripts/validate-model.mjs).
 

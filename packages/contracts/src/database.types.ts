@@ -199,6 +199,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"files": {
+                  Row: {
+                    "created_at": string,"document_id": string,"id": string,"job_id": string | null,"media_type": string,"object_key": string,"owner_id": string,"role": string,"sha256": string | null,"size_bytes": number,"state": string,"upload_expires_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"document_id": string,"id"?: string,"job_id"?: string | null,"media_type": string,"object_key": string,"owner_id": string,"role": string,"sha256"?: string | null,"size_bytes": number,"state": string,"upload_expires_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"document_id"?: string,"id"?: string,"job_id"?: string | null,"media_type"?: string,"object_key"?: string,"owner_id"?: string,"role"?: string,"sha256"?: string | null,"size_bytes"?: number,"state"?: string,"upload_expires_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "files_owner_id_document_id_fkey"
+      columns: ["owner_id","document_id"]
+isOneToOne: false
+      referencedRelation: "documents"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "files_owner_id_document_id_job_id_fkey"
+      columns: ["owner_id","document_id","job_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["owner_id","document_id","id"]
+    }
+                  ]
                 },"foundation_allowed_users": {
                   Row: {
                     "user_id": string
@@ -229,17 +255,23 @@ isOneToOne: false
                   ]
                 },"job_results": {
                   Row: {
-                    "analysis_id": string,"job_id": string
+                    "analysis_id": string | null,"import_adopted_at": string | null,"imported_version_id": string | null,"job_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "analysis_id": string,"job_id": string
+                    "analysis_id"?: string | null,"import_adopted_at"?: string | null,"imported_version_id"?: string | null,"job_id": string
                   }
                   Update: {
-                    "analysis_id"?: string,"job_id"?: string
+                    "analysis_id"?: string | null,"import_adopted_at"?: string | null,"imported_version_id"?: string | null,"job_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "job_results_imported_version_id_fkey"
+      columns: ["imported_version_id"]
+isOneToOne: true
+      referencedRelation: "versions"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "job_results_job_id_analysis_id_fkey"
       columns: ["job_id","analysis_id"]
 isOneToOne: false
@@ -255,22 +287,40 @@ isOneToOne: true
                   ]
                 },"jobs": {
                   Row: {
-                    "attempt_count": number,"completed_at": string | null,"created_at": string,"deadline_at": string,"document_id": string,"error_code": string | null,"id": string,"input_version_id": string | null,"lease_token": string | null,"lease_until": string | null,"owner_id": string,"request_fingerprint": string,"request_key": string,"service_revision_id": string,"status": string,"variant_id": string | null
+                    "attempt_count": number,"completed_at": string | null,"created_at": string,"deadline_at": string,"document_id": string,"error_code": string | null,"id": string,"import_current_version_id": string | null,"import_draft_revision": number | null,"import_settings": Json | null,"import_template_revision_id": string | null,"input_file_id": string | null,"input_version_id": string | null,"lease_token": string | null,"lease_until": string | null,"owner_id": string,"request_fingerprint": string,"request_key": string,"service_revision_id": string,"status": string,"variant_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempt_count"?: number,"completed_at"?: string | null,"created_at"?: string,"deadline_at": string,"document_id": string,"error_code"?: string | null,"id"?: string,"input_version_id"?: string | null,"lease_token"?: string | null,"lease_until"?: string | null,"owner_id": string,"request_fingerprint": string,"request_key": string,"service_revision_id": string,"status"?: string,"variant_id"?: string | null
+                    "attempt_count"?: number,"completed_at"?: string | null,"created_at"?: string,"deadline_at": string,"document_id": string,"error_code"?: string | null,"id"?: string,"import_current_version_id"?: string | null,"import_draft_revision"?: number | null,"import_settings"?: Json | null,"import_template_revision_id"?: string | null,"input_file_id"?: string | null,"input_version_id"?: string | null,"lease_token"?: string | null,"lease_until"?: string | null,"owner_id": string,"request_fingerprint": string,"request_key": string,"service_revision_id": string,"status"?: string,"variant_id"?: string | null
                   }
                   Update: {
-                    "attempt_count"?: number,"completed_at"?: string | null,"created_at"?: string,"deadline_at"?: string,"document_id"?: string,"error_code"?: string | null,"id"?: string,"input_version_id"?: string | null,"lease_token"?: string | null,"lease_until"?: string | null,"owner_id"?: string,"request_fingerprint"?: string,"request_key"?: string,"service_revision_id"?: string,"status"?: string,"variant_id"?: string | null
+                    "attempt_count"?: number,"completed_at"?: string | null,"created_at"?: string,"deadline_at"?: string,"document_id"?: string,"error_code"?: string | null,"id"?: string,"import_current_version_id"?: string | null,"import_draft_revision"?: number | null,"import_settings"?: Json | null,"import_template_revision_id"?: string | null,"input_file_id"?: string | null,"input_version_id"?: string | null,"lease_token"?: string | null,"lease_until"?: string | null,"owner_id"?: string,"request_fingerprint"?: string,"request_key"?: string,"service_revision_id"?: string,"status"?: string,"variant_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "jobs_import_template_revision_id_fkey"
+      columns: ["import_template_revision_id"]
+isOneToOne: false
+      referencedRelation: "template_revisions"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "jobs_owner_id_document_id_fkey"
       columns: ["owner_id","document_id"]
 isOneToOne: false
       referencedRelation: "documents"
       referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "jobs_owner_id_document_id_import_current_version_id_fkey"
+      columns: ["owner_id","document_id","import_current_version_id"]
+isOneToOne: false
+      referencedRelation: "versions"
+      referencedColumns: ["owner_id","document_id","id"]
+    },{
+      foreignKeyName: "jobs_owner_id_document_id_input_file_id_fkey"
+      columns: ["owner_id","document_id","input_file_id"]
+isOneToOne: false
+      referencedRelation: "files"
+      referencedColumns: ["owner_id","document_id","id"]
     },{
       foreignKeyName: "jobs_owner_id_document_id_input_version_id_fkey"
       columns: ["owner_id","document_id","input_version_id"]
@@ -304,6 +354,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"proposal_decisions": {
+                  Row: {
+                    "created_at": string,"decided_at": string,"decision": string,"document_id": string,"id": string,"owner_id": string,"proposed_version_id": string,"variant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string,"decision": string,"document_id": string,"id"?: string,"owner_id": string,"proposed_version_id": string,"variant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string,"decision"?: string,"document_id"?: string,"id"?: string,"owner_id"?: string,"proposed_version_id"?: string,"variant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "proposal_decisions_owner_id_document_id_variant_id_propose_fkey"
+      columns: ["owner_id","document_id","variant_id","proposed_version_id"]
+isOneToOne: false
+      referencedRelation: "versions"
+      referencedColumns: ["owner_id","document_id","variant_id","id"]
+    }
                   ]
                 },"service_revisions": {
                   Row: {
@@ -343,6 +413,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "service_revisions"
       referencedColumns: ["service_id","id"]
+    }
+                  ]
+                },"target_offers": {
+                  Row: {
+                    "company": string | null,"created_at": string,"document_id": string,"id": string,"job_title": string | null,"owner_id": string,"text": string,"url": string | null,"variant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company"?: string | null,"created_at"?: string,"document_id": string,"id"?: string,"job_title"?: string | null,"owner_id": string,"text": string,"url"?: string | null,"variant_id": string
+                  }
+                  Update: {
+                    "company"?: string | null,"created_at"?: string,"document_id"?: string,"id"?: string,"job_title"?: string | null,"owner_id"?: string,"text"?: string,"url"?: string | null,"variant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "target_offers_owner_id_document_id_variant_id_fkey"
+      columns: ["owner_id","document_id","variant_id"]
+isOneToOne: false
+      referencedRelation: "variants"
+      referencedColumns: ["owner_id","document_id","id"]
     }
                   ]
                 },"template_revisions": {
@@ -457,8 +547,17 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_document":
+            "adopt_import":
+{ Args: { "p_current": string,"p_job": string,"p_key": string,"p_revision": number }; Returns: Json
+                           },
+"create_document":
 { Args: { "p_key": string,"p_language": string,"p_name": string }; Returns: Json
+                           },
+"create_variant":
+{ Args: { "p_document": string,"p_key": string,"p_kind": string,"p_language": string,"p_name": string,"p_offer": Json,"p_source": string }; Returns: Json
+                           },
+"decide_proposal":
+{ Args: { "p_current": string,"p_decision": string,"p_key": string,"p_proposed": string,"p_revision": number }; Returns: Json
                            },
 "ensure_account":
 { Args: { "p_key": string,"p_locale": string }; Returns: Json
@@ -477,10 +576,18 @@ isOneToOne: false
 "read_job":
 { Args: { "p_job": string }; Returns: Json
                            },
+"register_file":
+{ Args: { "p_document": string,"p_key": string,"p_media_type": string,"p_sha256": string,"p_size_bytes": number }; Returns: Json
+                           },
+"restore_version":
+{ Args: { "p_current": string,"p_key": string,"p_revision": number,"p_source": string,"p_variant": string }; Returns: Json
+                           },
 "save_draft":
 { Args: { "p_content": Json,"p_key": string,"p_revision": number,"p_settings": Json,"p_template": string,"p_variant": string }; Returns: Json
                            },
 "start_job":
+{ Args: { "p_cost": number,"p_current": string,"p_draft_revision": number,"p_file": string,"p_key": string,"p_service": string,"p_service_revision": string,"p_settings": Json,"p_template": string,"p_variant": string }; Returns: Json
+                           } |
 { Args: { "p_cost": number,"p_key": string,"p_service": string,"p_service_revision": string,"p_version": string }; Returns: Json
                            }
           }

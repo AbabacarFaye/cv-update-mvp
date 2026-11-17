@@ -22,7 +22,9 @@ const owners = [randomUUID(), randomUUID(), randomUUID()];
 const template = randomUUID(),
   revision = randomUUID(),
   service = randomUUID(),
-  tariff = randomUUID();
+  tariff = randomUUID(),
+  importService = randomUUID(),
+  importTariff = randomUUID();
 const content = {
   schemaVersion: 1,
   contact: {
@@ -62,6 +64,10 @@ try {
     0,
     "Le service ATS existe déjà : refus de modifier un catalogue existant.",
   );
+  assert.equal(
+    (await db`select id from public.services where code='import'`).length,
+    0,
+  );
   const pending =
     await db`select id from public.jobs where status in ('queued','running')`;
   assert.equal(
@@ -80,6 +86,10 @@ try {
     await tx`insert into public.service_revisions(id,service_id,number,cost_credits,max_attempts,deadline_seconds,attempt_timeout_seconds,lease_seconds,input_contract,result_contract)
       values(${tariff},${service},1,1,3,300,20,60,'validation_cv_v1','validation_ats_v1')`;
     await tx`update public.services set current_revision_id=${tariff} where id=${service}`;
+    await tx`insert into public.services(id,code,enabled) values(${importService},'import',true)`;
+    await tx`insert into public.service_revisions(id,service_id,number,cost_credits,max_attempts,deadline_seconds,attempt_timeout_seconds,lease_seconds,input_contract,result_contract)
+      values(${importTariff},${importService},1,0,3,300,20,60,'validation_file_v1','validation_import_v1')`;
+    await tx`update public.services set current_revision_id=${importTariff} where id=${importService}`;
   });
   installed = true;
   const ensure = (owner, key = randomUUID()) =>
@@ -193,6 +203,209 @@ try {
     "immutable_record",
   );
   pass("contenu structuré, sauvegarde et publication atomique");
+  const variantKey = randomUUID();
+  const [{ result: translated }] = await user(
+    owners[0],
+    (tx) =>
+      tx`select public.create_variant(${document.documentId},'English','translation','en',${published.versionId},null,${variantKey}) as result`,
+  );
+  const [{ result: repeatedVariant }] = await user(
+    owners[0],
+    (tx) =>
+      tx`select public.create_variant(${document.documentId},'English','translation','en',${published.versionId},null,${variantKey}) as result`,
+  );
+  assert.deepEqual(repeatedVariant, translated);
+  const [{ base_version_id: translationBase }] =
+    await db`select base_version_id from public.drafts where variant_id=${translated.variantId}`;
+  assert.equal(translationBase, published.versionId);
+  await fails(
+    () =>
+      user(
+        owners[1],
+        (tx) =>
+          tx`select public.create_variant(${document.documentId},'Forge','translation','en',${published.versionId},null,${randomUUID()})`,
+      ),
+    "not_found",
+  );
+  const [{ result: adapted }] = await user(
+    owners[0],
+    (tx) =>
+      tx`select public.create_variant(${document.documentId},'Target','adaptation','fr',${published.versionId},${tx.json({ text: "Synthetic offer", jobTitle: "Engineer" })},${randomUUID()}) as result`,
+  );
+  const [{ text: offer }] =
+    await db`select text from public.target_offers where variant_id=${adapted.variantId}`;
+  assert.equal(offer, "Synthetic offer");
+  await fails(
+    () =>
+      user(
+        owners[0],
+        (tx) =>
+          tx`select public.create_variant(${document.documentId},'Invalid','adaptation','fr',null,null,${randomUUID()})`,
+      ),
+    "invalid_offer",
+  );
+  const [{ result: restored }] = await user(
+    owners[0],
+    (tx) =>
+      tx`select public.restore_version(${published.versionId},${translated.variantId},0,null,${randomUUID()}) as result`,
+  );
+  const [{ source_version_id: restoreSource, origin: restoreOrigin }] =
+    await db`select source_version_id,origin from public.versions where id=${restored.versionId}`;
+  assert.equal(restoreSource, published.versionId);
+  assert.equal(restoreOrigin, "restore");
+  const proposed = randomUUID();
+  await db`insert into public.versions(id,owner_id,document_id,variant_id,number,source_version_id,origin,content,template_revision_id,settings)
+    values(${proposed},${owners[0]},${document.documentId},${translated.variantId},2,${restored.versionId},'ai',${db.json(content)},${revision},'{}')`;
+  const [{ result: rejected }] = await user(
+    owners[0],
+    (tx) =>
+      tx`select public.decide_proposal(${proposed},'rejected',1,${restored.versionId},${randomUUID()}) as result`,
+  );
+  assert.equal(rejected.decision, "rejected");
+  await fails(
+    () =>
+      user(
+        owners[0],
+        (tx) =>
+          tx`select public.decide_proposal(${proposed},'accepted',1,${restored.versionId},${randomUUID()})`,
+      ),
+    "already_decided",
+  );
+  const [{ result: restoredProposal }] = await user(
+    owners[0],
+    (tx) =>
+      tx`select public.restore_version(${proposed},${translated.variantId},1,${restored.versionId},${randomUUID()}) as result`,
+  );
+  assert.equal(restoredProposal.number, "3");
+  const proposedLate = randomUUID();
+  await db`insert into public.versions(id,owner_id,document_id,variant_id,number,source_version_id,origin,content,template_revision_id,settings)
+    values(${proposedLate},${owners[0]},${document.documentId},${translated.variantId},4,${restoredProposal.versionId},'ai',${db.json(content)},${revision},'{}')`;
+  await fails(
+    () =>
+      user(
+        owners[0],
+        (tx) =>
+          tx`select public.decide_proposal(${proposedLate},'accepted',1,${restoredProposal.versionId},${randomUUID()})`,
+      ),
+    "draft_conflict",
+  );
+  const [{ result: accepted }] = await user(
+    owners[0],
+    (tx) =>
+      tx`select public.decide_proposal(${proposedLate},'accepted',2,${restoredProposal.versionId},${randomUUID()}) as result`,
+  );
+  assert.equal(accepted.currentVersionId, proposedLate);
+  await fails(
+    () =>
+      user(
+        owners[0],
+        (tx) =>
+          tx`select public.restore_version(${published.versionId},${translated.variantId},0,null,${randomUUID()})`,
+      ),
+    "draft_conflict",
+  );
+  const [{ file: original }] = await user(
+    owners[0],
+    (tx) =>
+      tx`select public.register_file(${document.documentId},'application/pdf',123,null,${randomUUID()}) as file`,
+  );
+  assert.match(original.objectKey, /^model\//);
+  const [{ result: availableFile }] = await worker(
+    (tx) =>
+      tx`select model_private.complete_file(${original.fileId},'application/pdf',123,null) as result`,
+  );
+  assert.equal(availableFile.state, "available");
+  await fails(
+    () =>
+      worker(
+        (tx) =>
+          tx`select model_private.complete_file(${original.fileId},'application/pdf',124,null)`,
+      ),
+    "invalid_file",
+  );
+  const importStart = (
+    variantId,
+    draftRevision,
+    currentVersionId,
+    key = randomUUID(),
+  ) =>
+    user(
+      owners[0],
+      async (tx) =>
+        (
+          await tx`select public.start_job('import',${importTariff},0,${original.fileId},${variantId},${revision},'{}',${draftRevision},${currentVersionId},${key}) as result`
+        )[0].result.jobId,
+    );
+  const autoImport = await importStart(translated.variantId, 3, proposedLate);
+  const [{ claim: autoClaim }] = await worker(
+    (tx) => tx`select model_private.claim_job(${autoImport}) as claim`,
+  );
+  assert.equal(autoClaim.file.id, original.fileId);
+  const [{ result: autoComplete }] = await worker(
+    (tx) =>
+      tx`select model_private.complete_job(${autoImport},${autoClaim.leaseToken},${tx.json({ content })}) as result`,
+  );
+  assert.equal(autoComplete.adopted, true);
+  const [{ current_version_id: afterAuto }] =
+    await db`select current_version_id from public.variants where id=${translated.variantId}`;
+  assert.equal(afterAuto, autoComplete.importedVersionId);
+  const staleImport = await importStart(
+    document.variantId,
+    2,
+    published.versionId,
+  );
+  const [{ claim: staleClaim }] = await worker(
+    (tx) => tx`select model_private.claim_job(${staleImport}) as claim`,
+  );
+  await user(
+    owners[0],
+    (tx) =>
+      tx`select public.save_draft(${document.variantId},${tx.json(content)},${revision},'{}',2,${randomUUID()})`,
+  );
+  const [{ result: staleComplete }] = await worker(
+    (tx) =>
+      tx`select model_private.complete_job(${staleImport},${staleClaim.leaseToken},${tx.json({ content })}) as result`,
+  );
+  assert.equal(staleComplete.adopted, false);
+  const [{ current_version_id: afterStale }] =
+    await db`select current_version_id from public.variants where id=${document.variantId}`;
+  assert.equal(afterStale, published.versionId);
+  await fails(
+    () =>
+      user(
+        owners[0],
+        (tx) =>
+          tx`select public.adopt_import(${staleImport},2,${published.versionId},${randomUUID()})`,
+      ),
+    "draft_conflict",
+  );
+  const adoptKey = randomUUID();
+  const [{ result: adoptedImport }] = await user(
+    owners[0],
+    (tx) =>
+      tx`select public.adopt_import(${staleImport},3,${published.versionId},${adoptKey}) as result`,
+  );
+  assert.equal(adoptedImport.versionId, staleComplete.importedVersionId);
+  await user(
+    owners[0],
+    (tx) =>
+      tx`select public.save_draft(${document.variantId},${tx.json(content)},${revision},'{}',4,${randomUUID()})`,
+  );
+  const [{ result: adoptionReplay }] = await user(
+    owners[0],
+    (tx) =>
+      tx`select public.adopt_import(${staleImport},3,${published.versionId},${adoptKey}) as result`,
+  );
+  assert.deepEqual(adoptionReplay, adoptedImport);
+  const [{ revision: afterReplay }] =
+    await db`select revision from public.drafts where variant_id=${document.variantId}`;
+  assert.equal(afterReplay, "5");
+  pass(
+    "variantes, offre, provenance, décisions et original (AC-2, AC-3, AC-4)",
+  );
+  pass(
+    "import figé, adoption différée et répétition sans écrasement (AC-2, AC-3, AC-7)",
+  );
   const start = (key = randomUUID()) =>
     user(
       owners[0],
@@ -365,6 +578,9 @@ try {
       await tx`delete from public.job_results where job_id in (select id from public.jobs where owner_id in ${tx(owners)})`;
       await tx`delete from public.analyses where owner_id in ${tx(owners)}`;
       await tx`delete from public.jobs where owner_id in ${tx(owners)}`;
+      await tx`delete from public.files where owner_id in ${tx(owners)}`;
+      await tx`delete from public.proposal_decisions where owner_id in ${tx(owners)}`;
+      await tx`delete from public.target_offers where owner_id in ${tx(owners)}`;
       await tx`delete from public.drafts where owner_id in ${tx(owners)}`;
       await tx`update public.variants set current_version_id=null where owner_id in ${tx(owners)}`;
       await tx`delete from public.versions where owner_id in ${tx(owners)}`;
@@ -376,8 +592,11 @@ try {
       await tx`delete from public.profiles where user_id in ${tx(owners)}`;
       await tx`delete from auth.users where id in ${tx(owners)}`;
       await tx`update public.services set current_revision_id=null where id=${service}`;
+      await tx`update public.services set current_revision_id=null where id=${importService}`;
       await tx`delete from public.service_revisions where id=${tariff}`;
+      await tx`delete from public.service_revisions where id=${importTariff}`;
       await tx`delete from public.services where id=${service}`;
+      await tx`delete from public.services where id=${importService}`;
       await tx`delete from public.template_revisions where id=${revision}`;
       await tx`delete from public.templates where id=${template}`;
     });
