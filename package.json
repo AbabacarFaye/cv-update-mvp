@@ -19,6 +19,7 @@
     "validate:http": "node scripts/validate-http.mjs",
     "validate:db": "node --env-file=.env.admin scripts/validate-db.mjs",
     "validate:model": "node --import tsx scripts/validate-model.mjs",
+    "validate:commerce": "node scripts/validate-commerce.mjs",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:types": "node scripts/generate-types.mjs",

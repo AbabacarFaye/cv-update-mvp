@@ -1,8 +1,8 @@
-# Validation locale des deux premiers jalons du modèle
+# Validation locale du modèle de données
 
 `pnpm validate:model` utilise exclusivement Supabase local sur `127.0.0.1:54322`, avec les identifiants par défaut de la base locale. Il ne charge aucun fichier de secrets et ne peut pas cibler la validation distante. Il crée des comptes et un catalogue synthétiques, puis nettoie uniquement les lignes de cette exécution. Il refuse de démarrer si un service ATS ou import, ou une tâche active, existe déjà, pour préserver un catalogue ou un traitement en cours.
 
-Les migrations `202611170001_model_core.sql` à `202611170004_model_import.sql` doivent être appliquées. Sur une base locale existante, vous pouvez appliquer les nouvelles migrations dans une transaction avec `psql`, sans réinitialiser les données, puis enregistrer leur version dans l’historique Supabase. La commande `pnpm db:reset` efface les données locales et n’est pas nécessaire pour cette validation.
+Les migrations `202611170001_model_core.sql` à `202611170007_model_catalog.sql` doivent être appliquées. Sur une base locale existante, vous pouvez appliquer les nouvelles migrations dans une transaction avec `psql`, sans réinitialiser les données, puis enregistrer leur version dans l’historique Supabase. La commande `pnpm db:reset` efface les données locales et n’est pas nécessaire pour cette validation.
 
 Pour vérifier les droits du worker sans utiliser son mot de passe, le compte local `postgres` doit pouvoir endosser `foundation_worker`. Cette préparation est réservée au conteneur local :
 
@@ -17,4 +17,6 @@ Les dix groupes couvrent le bonus après vérification email, la concurrence d�
 
 Le catalogue temporaire définit coût 1, trois tentatives, échéance 300 secondes, délai d’essai 20 secondes et bail 60 secondes. Le résultat ATS est explicitement synthétique, avec score zéro et avertissement de validation. Aucun service commercial ni modèle commercial n’est installé par les migrations. Le worker du socle appelle la réconciliation au démarrage puis toutes les 30 secondes. Le traitement synthétique est refusé en production.
 
-Cette validation accompagne la construction. Elle ne clôt pas `/check verify`, `/test` ou la revue indépendante, et ne couvre pas les moteurs d’import réels, paiements, remboursements ou purges des jalons suivants.
+`pnpm validate:commerce` utilise la même base locale pour exercer des achats et paiements synthétiques. Il annule sa première transaction et supprime ensuite les lignes du scénario concurrent. Il ne charge aucun secret de prestataire. Les treize groupes couvrent la publication du catalogue, l’achat figé, l’événement arrivé avant le rattachement, le crédit unique, le montant faux, le second paiement, les remboursements intégraux et partiels, les ajustements et audits, une réservation libérée ou capturée avant réconciliation, les crédits déjà consommés, les droits de l’adaptateur et deux confirmations simultanées. Le compte local `postgres` doit pouvoir endosser `model_payment_adapter`, droit posé par la migration. Aucun prestataire réel ni webhook public n’est configuré.
+
+Ces validations accompagnent la construction. Elles ne clôturent pas `/check verify`, `/test` ou la revue indépendante. L’adaptateur réel, la purge et les événements après suppression restent à éprouver. Le moteur d’import reste synthétique.

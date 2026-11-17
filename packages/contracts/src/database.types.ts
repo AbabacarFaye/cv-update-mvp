@@ -77,17 +77,29 @@ isOneToOne: false
                   ]
                 },"credit_lots": {
                   Row: {
-                    "consumption_class": string,"created_at": string,"id": string,"initial_quantity": number,"origin": string,"wallet_id": string
+                    "consumption_class": string,"created_at": string,"funding_payment_id": string | null,"id": string,"initial_quantity": number,"origin": string,"purchase_id": string | null,"wallet_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "consumption_class": string,"created_at"?: string,"id"?: string,"initial_quantity": number,"origin": string,"wallet_id": string
+                    "consumption_class": string,"created_at"?: string,"funding_payment_id"?: string | null,"id"?: string,"initial_quantity": number,"origin": string,"purchase_id"?: string | null,"wallet_id": string
                   }
                   Update: {
-                    "consumption_class"?: string,"created_at"?: string,"id"?: string,"initial_quantity"?: number,"origin"?: string,"wallet_id"?: string
+                    "consumption_class"?: string,"created_at"?: string,"funding_payment_id"?: string | null,"id"?: string,"initial_quantity"?: number,"origin"?: string,"purchase_id"?: string | null,"wallet_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "credit_lots_purchase_id_fkey"
+      columns: ["purchase_id"]
+isOneToOne: true
+      referencedRelation: "purchases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_lots_purchase_id_funding_payment_id_fkey"
+      columns: ["purchase_id","funding_payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["purchase_id","id"]
+    },{
       foreignKeyName: "credit_lots_wallet_id_fkey"
       columns: ["wallet_id"]
 isOneToOne: false
@@ -97,14 +109,14 @@ isOneToOne: false
                   ]
                 },"credit_movements": {
                   Row: {
-                    "created_at": string,"delta": number,"id": string,"job_id": string | null,"kind": string,"lot_id": string,"operation_key": string,"reason_code": string,"wallet_id": string
+                    "audit_id": string | null,"created_at": string,"delta": number,"id": string,"job_id": string | null,"kind": string,"lot_id": string,"operation_key": string,"reason_code": string,"refund_id": string | null,"wallet_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"delta": number,"id"?: string,"job_id"?: string | null,"kind": string,"lot_id": string,"operation_key": string,"reason_code": string,"wallet_id": string
+                    "audit_id"?: string | null,"created_at"?: string,"delta": number,"id"?: string,"job_id"?: string | null,"kind": string,"lot_id": string,"operation_key": string,"reason_code": string,"refund_id"?: string | null,"wallet_id": string
                   }
                   Update: {
-                    "created_at"?: string,"delta"?: number,"id"?: string,"job_id"?: string | null,"kind"?: string,"lot_id"?: string,"operation_key"?: string,"reason_code"?: string,"wallet_id"?: string
+                    "audit_id"?: string | null,"created_at"?: string,"delta"?: number,"id"?: string,"job_id"?: string | null,"kind"?: string,"lot_id"?: string,"operation_key"?: string,"reason_code"?: string,"refund_id"?: string | null,"wallet_id"?: string
                   }
                   Relationships: [
                     {
@@ -112,6 +124,12 @@ isOneToOne: false
       columns: ["job_id"]
 isOneToOne: false
       referencedRelation: "jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "credit_movements_refund_id_fkey"
+      columns: ["refund_id"]
+isOneToOne: false
+      referencedRelation: "refunds"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "credit_movements_wallet_id_lot_id_fkey"
@@ -223,6 +241,44 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "jobs"
       referencedColumns: ["owner_id","document_id","id"]
+    }
+                  ]
+                },"financial_incidents": {
+                  Row: {
+                    "created_at": string,"excess_payment_id": string | null,"funding_payment_id": string | null,"id": string,"kind": string,"refund_id": string | null,"resolution_audit_id": string | null,"resolution_code": string | null,"state": string,"unrecovered_credits": number,"wallet_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"excess_payment_id"?: string | null,"funding_payment_id"?: string | null,"id"?: string,"kind": string,"refund_id"?: string | null,"resolution_audit_id"?: string | null,"resolution_code"?: string | null,"state"?: string,"unrecovered_credits"?: number,"wallet_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"excess_payment_id"?: string | null,"funding_payment_id"?: string | null,"id"?: string,"kind"?: string,"refund_id"?: string | null,"resolution_audit_id"?: string | null,"resolution_code"?: string | null,"state"?: string,"unrecovered_credits"?: number,"wallet_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "financial_incidents_excess_payment_id_fkey"
+      columns: ["excess_payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "financial_incidents_funding_payment_id_fkey"
+      columns: ["funding_payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "financial_incidents_refund_id_fkey"
+      columns: ["refund_id"]
+isOneToOne: false
+      referencedRelation: "refunds"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "financial_incidents_wallet_id_fkey"
+      columns: ["wallet_id"]
+isOneToOne: false
+      referencedRelation: "wallets"
+      referencedColumns: ["id"]
     }
                   ]
                 },"foundation_allowed_users": {
@@ -341,6 +397,86 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"pack_revisions": {
+                  Row: {
+                    "amount_minor": number,"created_at": string,"credits": number,"currency": string,"currency_exponent": number,"id": string,"number": number,"pack_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"created_at"?: string,"credits": number,"currency": string,"currency_exponent": number,"id"?: string,"number": number,"pack_id": string
+                  }
+                  Update: {
+                    "amount_minor"?: number,"created_at"?: string,"credits"?: number,"currency"?: string,"currency_exponent"?: number,"id"?: string,"number"?: number,"pack_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pack_revisions_pack_id_fkey"
+      columns: ["pack_id"]
+isOneToOne: false
+      referencedRelation: "packs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"packs": {
+                  Row: {
+                    "code": string,"created_at": string,"current_revision_id": string | null,"enabled": boolean,"id": string,"name_en": string,"name_fr": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"current_revision_id"?: string | null,"enabled"?: boolean,"id"?: string,"name_en": string,"name_fr": string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"current_revision_id"?: string | null,"enabled"?: boolean,"id"?: string,"name_en"?: string,"name_fr"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "packs_id_current_revision_id_fkey"
+      columns: ["id","current_revision_id"]
+isOneToOne: false
+      referencedRelation: "pack_revisions"
+      referencedColumns: ["pack_id","id"]
+    }
+                  ]
+                },"payment_events": {
+                  Row: {
+                    "amount_minor": number,"currency": string,"event_type": string,"external_event_id": string,"external_payment_id": string,"external_purchase_ref": string | null,"id": string,"payload_fingerprint": string,"payment_id": string | null,"processing_state": string,"provider": string,"provider_account": string,"reason_code": string | null,"received_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"currency": string,"event_type": string,"external_event_id": string,"external_payment_id": string,"external_purchase_ref"?: string | null,"id"?: string,"payload_fingerprint": string,"payment_id"?: string | null,"processing_state"?: string,"provider": string,"provider_account": string,"reason_code"?: string | null,"received_at"?: string
+                  }
+                  Update: {
+                    "amount_minor"?: number,"currency"?: string,"event_type"?: string,"external_event_id"?: string,"external_payment_id"?: string,"external_purchase_ref"?: string | null,"id"?: string,"payload_fingerprint"?: string,"payment_id"?: string | null,"processing_state"?: string,"provider"?: string,"provider_account"?: string,"reason_code"?: string | null,"received_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_events_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "confirmed_at": string | null,"created_at": string,"expected_amount_minor": number,"expected_currency": string,"external_payment_id": string,"id": string,"provider": string,"provider_account": string,"purchase_id": string,"registration_key": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "confirmed_at"?: string | null,"created_at"?: string,"expected_amount_minor": number,"expected_currency": string,"external_payment_id": string,"id"?: string,"provider": string,"provider_account": string,"purchase_id": string,"registration_key": string,"status"?: string
+                  }
+                  Update: {
+                    "confirmed_at"?: string | null,"created_at"?: string,"expected_amount_minor"?: number,"expected_currency"?: string,"external_payment_id"?: string,"id"?: string,"provider"?: string,"provider_account"?: string,"purchase_id"?: string,"registration_key"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_purchase_id_fkey"
+      columns: ["purchase_id"]
+isOneToOne: false
+      referencedRelation: "purchases"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"locale": string,"state": string,"updated_at": string,"user_id": string
@@ -373,6 +509,52 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "versions"
       referencedColumns: ["owner_id","document_id","variant_id","id"]
+    }
+                  ]
+                },"purchases": {
+                  Row: {
+                    "amount_minor": number,"created_at": string,"credits": number,"currency": string,"currency_exponent": number,"id": string,"pack_revision_id": string,"request_fingerprint": string,"request_key": string,"state": string,"wallet_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"created_at"?: string,"credits": number,"currency": string,"currency_exponent": number,"id"?: string,"pack_revision_id": string,"request_fingerprint": string,"request_key": string,"state"?: string,"wallet_id": string
+                  }
+                  Update: {
+                    "amount_minor"?: number,"created_at"?: string,"credits"?: number,"currency"?: string,"currency_exponent"?: number,"id"?: string,"pack_revision_id"?: string,"request_fingerprint"?: string,"request_key"?: string,"state"?: string,"wallet_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "purchases_pack_revision_id_fkey"
+      columns: ["pack_revision_id"]
+isOneToOne: false
+      referencedRelation: "pack_revisions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "purchases_wallet_id_fkey"
+      columns: ["wallet_id"]
+isOneToOne: false
+      referencedRelation: "wallets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"refunds": {
+                  Row: {
+                    "amount_minor": number,"audit_id": string,"created_at": string,"credits_to_revoke": number,"external_refund_id": string,"id": string,"payment_id": string,"policy_version": string,"state": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"audit_id": string,"created_at"?: string,"credits_to_revoke": number,"external_refund_id": string,"id"?: string,"payment_id": string,"policy_version": string,"state": string
+                  }
+                  Update: {
+                    "amount_minor"?: number,"audit_id"?: string,"created_at"?: string,"credits_to_revoke"?: number,"external_refund_id"?: string,"id"?: string,"payment_id"?: string,"policy_version"?: string,"state"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "refunds_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
     }
                   ]
                 },"service_revisions": {
@@ -547,11 +729,20 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "adopt_import":
+            "adjust_credits":
+{ Args: { "p_key": string,"p_quantity": number,"p_reason": string,"p_wallet": string }; Returns: Json
+                           },
+"adopt_import":
 { Args: { "p_current": string,"p_job": string,"p_key": string,"p_revision": number }; Returns: Json
+                           },
+"apply_refund_admin":
+{ Args: { "p_amount": number,"p_external": string,"p_key": string,"p_payment": string,"p_reason": string }; Returns: Json
                            },
 "create_document":
 { Args: { "p_key": string,"p_language": string,"p_name": string }; Returns: Json
+                           },
+"create_purchase":
+{ Args: { "p_amount": number,"p_credits": number,"p_currency": string,"p_key": string,"p_revision": string }; Returns: Json
                            },
 "create_variant":
 { Args: { "p_document": string,"p_key": string,"p_kind": string,"p_language": string,"p_name": string,"p_offer": Json,"p_source": string }; Returns: Json
@@ -573,17 +764,26 @@ isOneToOne: false
 "publish_draft":
 { Args: { "p_current": string,"p_key": string,"p_revision": number,"p_variant": string }; Returns: Json
                            },
+"publish_pack_revision":
+{ Args: { "p_amount": number,"p_code": string,"p_credits": number,"p_currency": string,"p_exponent": number,"p_key": string,"p_name_en": string,"p_name_fr": string,"p_reason": string }; Returns: Json
+                           },
 "read_job":
 { Args: { "p_job": string }; Returns: Json
                            },
 "register_file":
 { Args: { "p_document": string,"p_key": string,"p_media_type": string,"p_sha256": string,"p_size_bytes": number }; Returns: Json
                            },
+"resolve_incident":
+{ Args: { "p_incident": string,"p_key": string,"p_reason": string,"p_resolution": string }; Returns: Json
+                           },
 "restore_version":
 { Args: { "p_current": string,"p_key": string,"p_revision": number,"p_source": string,"p_variant": string }; Returns: Json
                            },
 "save_draft":
 { Args: { "p_content": Json,"p_key": string,"p_revision": number,"p_settings": Json,"p_template": string,"p_variant": string }; Returns: Json
+                           },
+"set_pack_enabled":
+{ Args: { "p_enabled": boolean,"p_key": string,"p_pack": string,"p_reason": string }; Returns: Json
                            },
 "start_job":
 { Args: { "p_cost": number,"p_current": string,"p_draft_revision": number,"p_file": string,"p_key": string,"p_service": string,"p_service_revision": string,"p_settings": Json,"p_template": string,"p_variant": string }; Returns: Json
