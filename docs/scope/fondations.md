@@ -45,20 +45,20 @@ Définir les relations entre comptes, documents, versions, analyses, traitements
 **Done when:** les données sont isolées par utilisateur, les mouvements de crédits sont traçables, un paiement ou traitement répété ne crée pas de doublon, les règles de suppression sont représentables.
 
 - [x] Concevoir les données (spec) : `/architect modèle de données`
-- [ ] Construire la fondation de persistance : `/develop modèle de données`
+- [x] Construire la fondation de persistance : `/develop modèle de données`
   - [x] Valider le parcours compte, CV, réservation, traitement et débit avec isolation des utilisateurs (AC-1, AC-5, AC-6, AC-7, AC-8, AC-12)
   - [x] Compléter variantes, brouillons, imports, versions, présentation et conflits de modification (AC-2, AC-3, AC-4, AC-12)
   - [x] Construire les contrats du catalogue, des achats, des remboursements et de l’audit (AC-5, AC-6, AC-7, AC-10, AC-11)
-  - [ ] Vérifier suppression, purge, reprises et événements financiers tardifs (AC-1, AC-8, AC-9, AC-11)
-  - [ ] Générer les types et valider les contrats PostgreSQL sans régression du socle (AC-1 à AC-12)
+  - [x] Vérifier suppression, purge, reprises et événements financiers tardifs (AC-1, AC-8, AC-9, AC-11)
+  - [x] Générer les types et valider les contrats PostgreSQL sans régression du socle (AC-1 à AC-12)
 - [ ] Vérifier : `/check verify modèle de données`
 - [ ] Tester : `/test modèle de données`
 - [ ] Revue indépendante : `/check review modèle de données`
 - [ ] Documenter : `/document modèle de données`
 
-**État au 2026-11-17 :** les trois premiers jalons sont construits sur PostgreSQL local. Sept migrations sont appliquées, les types sont générés et dix groupes de validation du modèle ainsi que treize groupes financiers synthétiques réussissent. Le catalogue de packs, les achats, tentatives, événements, remboursements, incidents et audits sont représentés ; deux confirmations simultanées donnent un lot et un incident. Les réservations libérées ou capturées pendant un remboursement sont éprouvées. Les contrôles de types, lint, format, tests et build réussissent. Aucun déploiement distant ni prestataire réel n’est validé. La spécification reste `In Progress` ; les jalons de suppression et de consolidation restent ouverts. La [checklist locale](../specs/0002-modele-donnees/verify.md) distingue les opérations terminées des scénarios restants.
+**État au 2026-11-17 :** les cinq jalons de construction sont réalisés. Huit migrations sont appliquées dans PostgreSQL local et les types sont régénérés. La purge retire l’accès dès la demande, attend l’expiration des uploads, supprime les objets inventoriés et orphelins sous le préfixe R2, puis efface le contenu SQL ; elle se relance après une interruption. Les dix groupes du modèle, treize groupes financiers et deux groupes de suppression réussissent avec des données synthétiques. Types, lint, format, 27 tests, build et validations du socle réussissent. L’exécution de la purge sur un bucket R2 de validation, le déploiement et les prestataires réels restent à vérifier. La spécification reste `In Progress` ; la [checklist locale](../specs/0002-modele-donnees/verify.md) distingue les preuves et les scénarios restants.
 
-**Code :** [migrations](../../supabase/migrations/), [contrat CV](../../packages/contracts/src/cv.ts), [traitement synthétique](../../apps/worker/src/model.ts), [validation PostgreSQL locale](../../scripts/validate-model.mjs).
+**Code :** [migrations](../../supabase/migrations/), [contrat CV](../../packages/contracts/src/cv.ts), [traitement synthétique](../../apps/worker/src/model.ts), [purge](../../scripts/purge-model.ts), [validation PostgreSQL locale](../../scripts/validate-model.mjs).
 
 ### 4. Fondations visuelles et bilingues · planned · needs a decision
 

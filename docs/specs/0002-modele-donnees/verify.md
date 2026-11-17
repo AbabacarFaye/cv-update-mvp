@@ -1,10 +1,10 @@
 # Vérification locale du modèle de données
 
-Mise à jour le 2026-11-17. Cette checklist suit les opérations des trois premiers jalons de construction. Les cases cochées indiquent leur réussite locale, sans valider les douze critères de la spécification ni clôturer `/check verify`.
+Mise à jour le 2026-11-17. Cette checklist suit les opérations de construction. Les cases cochées indiquent leur réussite locale, sans valider les douze critères de la spécification ni clôturer `/check verify`.
 
 ## Preuves de construction locale
 
-Les migrations `202611170001` à `202611170007` sont appliquées dans Supabase local et enregistrées dans son historique. Les types ont été générés depuis cette base. `validate:model` réussit ses dix groupes de scénarios avec PostgreSQL et Queues réels, dont les scénarios ajoutés au deuxième jalon. `validate:commerce` réussit treize groupes sur des données financières synthétiques annulées ou nettoyées en fin de validation. Le code du worker est exécuté sous `SET LOCAL ROLE foundation_worker`. Les utilisateurs sont synthétiques ; aucun mot de passe worker distant n’est utilisé.
+Les migrations `202611170001` à `202611170008` sont appliquées dans Supabase local et enregistrées dans son historique. Les types ont été générés depuis cette base. `validate:model` réussit ses dix groupes de scénarios avec PostgreSQL et Queues réels. `validate:commerce` réussit treize groupes et `validate:purge` deux groupes sur des données synthétiques annulées ou nettoyées en fin de validation. Le code du worker est exécuté sous `SET LOCAL ROLE foundation_worker`. Les utilisateurs sont synthétiques ; aucun mot de passe worker distant n’est utilisé.
 
 Les contrôles de types, lint, format, les 27 tests existants, le build, `validate:offline`, `validate:http` et l’inspection locale du socle par `scripts/validate-db.mjs` réussissent. Aucune preuve distante nouvelle n’est revendiquée. Le cycle complet du processus Railway et sa périodicité de réconciliation ne sont pas éprouvés par le script local.
 
@@ -34,7 +34,17 @@ Vous pouvez utiliser les [prérequis et limites de la validation locale](../../.
 - [x] Éprouver une réservation active pendant le remboursement, sa libération puis la réconciliation. AC-6, AC-10.
 - [x] Simuler la capture d’une réservation pendant un remboursement en attente ; constater et résoudre le manque de crédits. AC-6, AC-10, AC-11.
 - [x] Confirmer simultanément deux paiements distincts du même achat ; attendre un seul lot et un incident de double paiement. AC-7, AC-10.
-- [ ] Vérifier les événements financiers après suppression du compte. AC-9, AC-11.
+- [x] Confirmer un paiement après suppression du compte, puis répéter l’événement ; attendre un seul lot, un seul incident `late_payment`, un portefeuille fermé et aucun compte recréé. AC-7, AC-9, AC-11.
+
+## Suppression et purge locales du quatrième jalon
+
+- [x] Refuser la suppression d’un CV avec une tâche active ; attendre aucune modification. AC-8, AC-9.
+- [x] Demander la suppression d’un CV ; attendre zéro lecture propriétaire dès l’état `deleting`, y compris avec la même session. AC-1, AC-9.
+- [x] Refuser la purge tant qu’un upload signé est encore valide et tant qu’un objet R2 inventorié n’est pas confirmé supprimé. AC-9.
+- [x] Interrompre la confirmation des objets après le premier, reprendre avec le même identifiant, puis terminer la purge SQL ; attendre aucune ligne de contenu, une trace de création empêchant la répétition de la clé et une demande terminée. AC-7, AC-9.
+- [x] Répéter la demande de suppression du compte ; attendre le même identifiant. Purger, puis vérifier que Auth et les CV ont disparu, que le portefeuille est détaché, et que l’autre compte est intact. AC-1, AC-9, AC-11.
+- [ ] Sur un bucket R2 de validation, créer un original et un objet orphelin sous le préfixe du CV, puis exécuter `pnpm purge:model` avec la connexion et le bucket correspondants ; attendre la disparition des deux objets avant l’effacement SQL. AC-9.
+- [ ] Interrompre la commande entre suppression R2 et confirmation SQL, puis la relancer ; attendre une seule purge terminée et aucune fuite d’objet. AC-9.
 
 ## Origine des valeurs à vérifier
 
@@ -50,7 +60,7 @@ Vous pouvez utiliser les [prérequis et limites de la validation locale](../../.
 | Prix, monnaie, quantité d’achat | Jalon 3 : révision de pack copiée dans l’achat ; tarif obsolète refusé |
 | Solde et disponible | Mouvements moins allocations encore réservées ; assertions de concurrence et de débit |
 | Lot et débit | Allocation du lot de bienvenue, lot acheté unique et capture unique ; ordre entre plusieurs origines à confirmer lors de la consolidation |
-| Clés R2 | Jalon 2 : clé d’original construite en base et métadonnées vérifiées ; objet R2 réel et purge au jalon 4 |
+| Clés R2 | Clé d’original construite en base ; la purge locale confirme son inventaire, mais la liste et la suppression effectives restent à éprouver sur le bucket de validation |
 | Paiement et authenticité | Jalon 3 : adaptateur SQL de confiance, tentative liée et événement normalisé ; vérification cryptographique du prestataire réel hors périmètre |
 | Quantité à reprendre lors d’un remboursement | Jalon 3 : lot du paiement créditant pour un total, zéro pour un paiement excédentaire ; partiel en revue |
 | Auteur et motif d’un remboursement | Jalon 3 : session finance ou identité de service configurée, audit obligatoire et unique |
@@ -58,4 +68,4 @@ Vous pouvez utiliser les [prérequis et limites de la validation locale](../../.
 
 ## Couverture restante
 
-AC-1 à AC-8 et AC-12 sont exercés sur les fils synthétiques des deux premiers jalons. Le troisième jalon couvre localement les principaux parcours d’AC-10 et AC-11, y compris les réservations et la concurrence, sans fournisseur réel. Les événements financiers après suppression et AC-9 restent au jalon 4. Le jalon 5 consolidera les types, les contrats et les preuves de l’ensemble. Les cases de vérification et de tests de la fonctionnalité restent ouvertes dans le périmètre.
+Les fils synthétiques couvrent les principaux parcours d’AC-1 à AC-12, y compris suppression, reprises et paiement tardif. La liste et la suppression R2, le déploiement et les prestataires réels n’ont pas été éprouvés. Les cases de vérification et de tests de la fonctionnalité restent ouvertes dans le périmètre.

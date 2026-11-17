@@ -773,6 +773,12 @@ isOneToOne: false
 "register_file":
 { Args: { "p_document": string,"p_key": string,"p_media_type": string,"p_sha256": string,"p_size_bytes": number }; Returns: Json
                            },
+"request_account_deletion":
+{ Args: { "p_key": string }; Returns: Json
+                           },
+"request_document_deletion":
+{ Args: { "p_document": string,"p_key": string }; Returns: Json
+                           },
 "resolve_incident":
 { Args: { "p_incident": string,"p_key": string,"p_reason": string,"p_resolution": string }; Returns: Json
                            },
