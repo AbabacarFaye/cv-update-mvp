@@ -452,9 +452,11 @@ try {
   assert.equal(charges, 1);
   const analyses = await user(
     owners[0],
-    (tx) => tx`select score from public.analyses where job_id=${job}`,
+    (tx) =>
+      tx`select score,input_version_id from public.analyses where job_id=${job}`,
   );
   assert.equal(analyses.length, 1);
+  assert.equal(analyses[0].input_version_id, published.versionId);
   pass(
     "file et code du worker réel, résultat et débit uniques (AC-6, AC-7, AC-12)",
   );
