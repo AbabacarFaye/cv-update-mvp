@@ -1,7 +1,7 @@
 # 0002. Modèle de données
 
 **Date**: 2026-11-16
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

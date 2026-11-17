@@ -18,6 +18,7 @@
     "validate:worker-pause": "node scripts/validate-worker-pause.mjs",
     "validate:http": "node scripts/validate-http.mjs",
     "validate:db": "node --env-file=.env.admin scripts/validate-db.mjs",
+    "validate:model": "node --import tsx scripts/validate-model.mjs",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:types": "node scripts/generate-types.mjs",
