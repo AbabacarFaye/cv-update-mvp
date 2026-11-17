@@ -20,6 +20,8 @@
     "validate:db": "node --env-file=.env.admin scripts/validate-db.mjs",
     "validate:model": "node --import tsx scripts/validate-model.mjs",
     "validate:commerce": "node scripts/validate-commerce.mjs",
+    "validate:purge": "node scripts/validate-purge.mjs",
+    "purge:model": "tsx --env-file=.env.admin scripts/purge-model.ts",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:types": "node scripts/generate-types.mjs",

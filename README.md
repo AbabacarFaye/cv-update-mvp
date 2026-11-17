@@ -161,6 +161,8 @@ pnpm admin purge <uuid> <uuid>
 
 Ces commandes refusent `APP_ENV=production` et requièrent les credentials administratifs. Aucun cron de suppression n’est activé.
 
+Pour les suppressions du modèle CV, `pnpm purge:model` traite au plus vingt demandes en attente. Il exige `.env.admin` avec `MIGRATION_DATABASE_URL` et les variables `R2_*` d’un jeton capable de lister et supprimer les objets du bucket concerné. La commande attend l’expiration des uploads encore valides, supprime les objets référencés puis les éventuels objets orphelins sous le préfixe du CV ou du compte, et termine l’effacement SQL. Elle peut être relancée après une erreur. Exécutez la avec une connexion et un bucket du même environnement ; aucun lancement périodique n’est configuré.
+
 ## État de validation
 
 Le 2026-11-09, `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm validate:offline` et `pnpm validate:http` réussissent. Le paquet worker isolé produit par `pnpm deploy --prod --legacy` charge ses dépendances. Les deux points d’entrée refusent la configuration absente. Les contrôles de configuration couvrent aussi le rôle SQL dédié, TLS distant et l’interdiction d’activer la démonstration en production.
