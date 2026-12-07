@@ -60,10 +60,21 @@ Définir les relations entre comptes, documents, versions, analyses, traitements
 
 **Code :** [migrations](../../supabase/migrations/), [contrat CV](../../packages/contracts/src/cv.ts), [traitement synthétique](../../apps/worker/src/model.ts), [purge](../../scripts/purge-model.ts), [validation PostgreSQL locale](../../scripts/validate-model.mjs).
 
-### 4. Fondations visuelles et bilingues · planned · needs a decision
+### 4. Fondations visuelles et bilingues · in-progress
 
 Définir les composants, la navigation et les états communs en français et en anglais, sur téléphone et ordinateur.
 
 **Done when:** les écrans disposent de composants cohérents, les textes sont traduisibles, les états de chargement et d’erreur sont prévus, le clavier, le focus et les contrastes répondent à l’objectif WCAG 2.2 AA.
 
-- [ ] Concevoir l’interface commune (spec) : `/architect fondations visuelles et bilingues`
+**Spec:** [0003. Fondations visuelles et bilingues](../specs/0003-fondations-visuelles-bilingues/index.md), contenu validé le 7 décembre 2026 après relecture indépendante et corrections.
+
+- [x] Concevoir l’interface commune (spec) : `/architect fondations visuelles et bilingues`
+- [ ] Construire : `/develop fondations visuelles et bilingues`
+  - [ ] Afficher l’accueil depuis le profil avec les deux dictionnaires (AC-1, AC-4, AC-7).
+  - [ ] Enregistrer le choix de langue et vérifier l’isolement des comptes (AC-2, AC-5).
+  - [ ] Traiter les erreurs de session, de lecture et de sauvegarde, puis vérifier la reprise (AC-3, AC-4, AC-5).
+  - [ ] Vérifier la navigation et les annonces en français et en anglais sur téléphone et ordinateur (AC-6).
+- [ ] Vérifier dans l’application : `/check verify fondations visuelles et bilingues`
+- [ ] Tester : `/test fondations visuelles et bilingues`
+- [ ] Revue indépendante : `/check review fondations visuelles et bilingues`
+- [ ] Documenter : `/document fondations visuelles et bilingues`

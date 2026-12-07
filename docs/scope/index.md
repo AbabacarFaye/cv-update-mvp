@@ -38,7 +38,7 @@ Les objectifs mesurables de rapidité, les volumes attendus et les règles de co
 | 1 | Architecture et socle exécutable | Fondations | done |
 | 2 | Conventions et outils de qualité | Fondations | done |
 | 3 | Modèle de données | Fondations | in-progress |
-| 4 | Fondations visuelles et bilingues | Fondations | planned |
+| 4 | Fondations visuelles et bilingues | Fondations | in-progress |
 | 5 | Premier CV amélioré de bout en bout | Tranche 1 | planned |
 | 6 | Imports et analyses ATS élargis | Tranche 2 | planned |
 | 7 | Révision et adaptation à une offre | Tranche 2 | planned |
@@ -60,7 +60,7 @@ Les objectifs mesurables de rapidité, les volumes attendus et les règles de co
 
 | Domaine | État initial | Document |
 |---|---|---|
-| Fondations | Socle et contrôles terminés ; modèle de données conçu, à construire ; fondations visuelles à concevoir | [Fondations](fondations.md) |
+| Fondations | Socle et contrôles terminés ; modèle de données conçu, à construire ; fondations visuelles et bilingues conçues, à construire | [Fondations](fondations.md) |
 | Parcours CV | 5 fonctionnalités à concevoir | [Parcours CV](parcours-cv.md) |
 | Commerce et administration | 5 fonctionnalités à concevoir | [Commerce](commerce.md) |
 | Lancement et suite | 3 fonctionnalités de lancement, 3 reportées | [Lancement](lancement.md) |
