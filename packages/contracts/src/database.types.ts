@@ -770,6 +770,9 @@ isOneToOne: false
 "read_job":
 { Args: { "p_job": string }; Returns: Json
                            },
+"read_workspace_profile":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "register_file":
 { Args: { "p_document": string,"p_key": string,"p_media_type": string,"p_sha256": string,"p_size_bytes": number }; Returns: Json
                            },
@@ -790,6 +793,9 @@ isOneToOne: false
                            },
 "set_pack_enabled":
 { Args: { "p_enabled": boolean,"p_key": string,"p_pack": string,"p_reason": string }; Returns: Json
+                           },
+"set_workspace_locale":
+{ Args: { "p_locale": string }; Returns: Json
                            },
 "start_job":
 { Args: { "p_cost": number,"p_current": string,"p_draft_revision": number,"p_file": string,"p_key": string,"p_service": string,"p_service_revision": string,"p_settings": Json,"p_template": string,"p_variant": string }; Returns: Json

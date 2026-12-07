@@ -1,0 +1,156 @@
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/inter-regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque-bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --product-ink: #111827;
+  --product-accent: #862fe7;
+  --product-paper: #fff;
+  --product-soft: #f5effc;
+  --product-line: #d9d3e2;
+  --product-error: #8b2434;
+  --product-focus: #34105e;
+  --product-space: 1rem;
+  --product-radius: 12px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--product-ink);
+  background: var(--product-paper);
+  font:
+    1rem/1.6 Inter,
+    system-ui,
+    sans-serif;
+}
+.product-shell {
+  min-height: 100vh;
+}
+.product-header {
+  border-bottom: 1px solid var(--product-line);
+}
+.product-header-inner {
+  max-width: 1200px;
+  min-height: 88px;
+  margin: auto;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.product-brand {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: -0.04em;
+}
+.language-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.language-group button,
+.product-retry {
+  min-height: 44px;
+  border-radius: var(--product-radius);
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.language-group button {
+  background: var(--product-paper);
+  color: var(--product-ink);
+  border: 1px solid var(--product-ink);
+}
+.language-group button[aria-pressed="true"] {
+  background: var(--product-soft);
+  border: 2px solid var(--product-accent);
+}
+.product-retry {
+  color: var(--product-paper);
+  border: 2px solid var(--product-accent);
+  background: var(--product-accent);
+}
+[aria-disabled="true"] {
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid var(--product-focus);
+  outline-offset: 3px;
+}
+.product-skip {
+  position: absolute;
+  top: -200px;
+  left: 16px;
+  background: var(--product-paper);
+  color: var(--product-ink);
+  padding: 12px;
+  z-index: 1;
+}
+.product-skip:focus {
+  top: 8px;
+}
+.product-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 72px 24px;
+}
+.product-intro {
+  max-width: 760px;
+}
+.product-mark {
+  width: 48px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--product-accent);
+  margin-bottom: 24px;
+}
+.product-intro h1 {
+  font:
+    700 clamp(2rem, 5vw, 3.5rem)/1.12 "Bricolage Grotesque",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 0 0 20px;
+}
+.product-intro p {
+  font-size: 1.125rem;
+  margin: 0;
+}
+.product-announcement:empty {
+  display: none;
+}
+.product-error {
+  margin-top: 24px;
+  padding: 16px;
+  border-left: 4px solid var(--product-error);
+  background: var(--product-soft);
+  max-width: 600px;
+}
+.product-error p {
+  margin: 0 0 12px;
+}
+@media (max-width: 480px) {
+  .product-header-inner {
+    padding: 16px;
+  }
+  .product-main {
+    padding: 48px 16px;
+  }
+}

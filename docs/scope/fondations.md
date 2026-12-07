@@ -78,3 +78,7 @@ Définir les composants, la navigation et les états communs en français et en 
 - [ ] Tester : `/test fondations visuelles et bilingues`
 - [ ] Revue indépendante : `/check review fondations visuelles et bilingues`
 - [ ] Documenter : `/document fondations visuelles et bilingues`
+
+**État au 2026-12-07 :** première partie construite. L’accueil bilingue et la sauvegarde de la langue sont reliés au profil ; la migration est appliquée et les fonctions contrôlées sur Supabase local. La compilation, les types, ESLint, les 27 tests existants et les validations HTTP et hors ligne réussissent. La vérification visuelle, au clavier et au lecteur d’écran ainsi que les scénarios complets avec deux comptes restent à réaliser. La migration doit être appliquée à l’environnement cible avant utilisation.
+
+**Code :** [espace bilingue](../../apps/web/src/app/espace/), [fonctions de profil](../../supabase/migrations/202612070001_workspace_locale.sql).

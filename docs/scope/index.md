@@ -60,7 +60,7 @@ Les objectifs mesurables de rapidité, les volumes attendus et les règles de co
 
 | Domaine | État initial | Document |
 |---|---|---|
-| Fondations | Socle et contrôles terminés ; modèle de données conçu, à construire ; fondations visuelles et bilingues conçues, à construire | [Fondations](fondations.md) |
+| Fondations | Socle et contrôles terminés ; modèle de données en vérification ; première partie des fondations visuelles et bilingues construite, vérifications en cours | [Fondations](fondations.md) |
 | Parcours CV | 5 fonctionnalités à concevoir | [Parcours CV](parcours-cv.md) |
 | Commerce et administration | 5 fonctionnalités à concevoir | [Commerce](commerce.md) |
 | Lancement et suite | 3 fonctionnalités de lancement, 3 reportées | [Lancement](lancement.md) |
@@ -79,4 +79,4 @@ Les fonctionnalités 1 à 17 forment le périmètre de lancement public. Une tra
 
 `needs a decision` signifie qu’une décision reste à concevoir. Chaque fonctionnalité non conçue a une seule case d’entrée. `/architect` ajoutera ensuite le lien de spécification et les jalons de réalisation. Les tâches détaillées restent dans les spécifications. La première case non cochée indique la prochaine étape recommandée.
 
-La prochaine étape recommandée est `/develop modèle de données` pour la fonctionnalité 3 du [plan Fondations](fondations.md), dont la spécification a été validée après relecture indépendante et corrections. Les conventions et contrôles automatiques sont terminés. Les critères AC-1 à AC-7 du socle sont validés ; sa couverture permanente partielle a été acceptée. La révocation de l'ancien jeton partagé reste une recommandation reportée et non un critère.
+La prochaine étape recommandée est de terminer les vérifications de la première partie des fondations visuelles et bilingues dans le [plan Fondations](fondations.md), notamment les parcours avec deux comptes et l’accessibilité. Les conventions et contrôles automatiques sont terminés. Les critères AC-1 à AC-7 du socle sont validés ; sa couverture permanente partielle a été acceptée. La révocation de l'ancien jeton partagé reste une recommandation reportée et non un critère.

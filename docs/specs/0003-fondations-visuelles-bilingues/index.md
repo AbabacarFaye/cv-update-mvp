@@ -1,6 +1,6 @@
 # 0003. Fondations visuelles et bilingues
 
-**Status**: Proposed
+**Status**: In Progress
 
 Date de proposition : 7 décembre 2026.
 
