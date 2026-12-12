@@ -70,15 +70,15 @@ Définir les composants, la navigation et les états communs en français et en 
 
 - [x] Concevoir l’interface commune (spec) : `/architect fondations visuelles et bilingues`
 - [ ] Construire : `/develop fondations visuelles et bilingues`
-  - [ ] Afficher l’accueil depuis le profil avec les deux dictionnaires (AC-1, AC-4, AC-7).
-  - [ ] Enregistrer le choix de langue et vérifier l’isolement des comptes (AC-2, AC-5).
-  - [ ] Traiter les erreurs de session, de lecture et de sauvegarde, puis vérifier la reprise (AC-3, AC-4, AC-5).
+  - [x] Afficher l’accueil depuis le profil avec les deux dictionnaires (AC-1, AC-4, AC-7).
+  - [x] Enregistrer le choix de langue et vérifier l’isolement des comptes (AC-2, AC-5).
+  - [x] Traiter les erreurs de session, de lecture et de sauvegarde, puis vérifier la reprise (AC-3, AC-4, AC-5).
   - [ ] Vérifier la navigation et les annonces en français et en anglais sur téléphone et ordinateur (AC-6).
 - [ ] Vérifier dans l’application : `/check verify fondations visuelles et bilingues`
 - [ ] Tester : `/test fondations visuelles et bilingues`
 - [ ] Revue indépendante : `/check review fondations visuelles et bilingues`
 - [ ] Documenter : `/document fondations visuelles et bilingues`
 
-**État au 2026-12-07 :** première partie construite. L’accueil bilingue et la sauvegarde de la langue sont reliés au profil ; la migration est appliquée et les fonctions contrôlées sur Supabase local. La compilation, les types, ESLint, les 27 tests existants et les validations HTTP et hors ligne réussissent. La vérification visuelle, au clavier et au lecteur d’écran ainsi que les scénarios complets avec deux comptes restent à réaliser. La migration doit être appliquée à l’environnement cible avant utilisation.
+**État au 2026-12-12 :** trois premiers jalons construits et contrôlés avec Supabase local. Les reprises interceptent les erreurs de transport et relisent le profil sans recharger la page. La validation intégrée couvre deux comptes, deux sessions du même compte, les états absents ou inactifs, les langues invalides, les pannes Auth et lecture, ainsi qu’une écriture confirmée en base dont la réponse est perdue. Le contrôle du chargement initial échoue : le layout racine attend le profil pour déterminer la langue HTML avant d’envoyer la page. Le dernier jalon reste ouvert, avec les contrôles visuels, au clavier et au lecteur d’écran, indisponibles dans cette session. La migration doit être appliquée à l’environnement cible avant utilisation. Les preuves et les contrôles restants figurent dans la [vérification détaillée](../specs/0003-fondations-visuelles-bilingues/verify.md).
 
-**Code :** [espace bilingue](../../apps/web/src/app/espace/), [fonctions de profil](../../supabase/migrations/202612070001_workspace_locale.sql).
+**Code :** [espace bilingue](../../apps/web/src/app/espace/), [fonctions de profil](../../supabase/migrations/202612070001_workspace_locale.sql), [validation locale de l’espace](../../scripts/validate-workspace.mjs).

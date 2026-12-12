@@ -31,7 +31,12 @@ export async function workspaceProfile(
       if (
         error.name === "AuthSessionMissingError" ||
         error.status === 401 ||
-        error.status === 403
+        error.status === 403 ||
+        error.code === "bad_jwt" ||
+        error.code === "user_not_found" ||
+        error.code === "session_not_found" ||
+        error.code === "refresh_token_not_found" ||
+        error.code === "refresh_token_already_used"
       )
         return { status: "signIn" };
       return { status: "temporary" };

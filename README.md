@@ -113,6 +113,10 @@ pnpm validate:http
 
 La construction ne demande aucun secret. Les scripts de lancement et les images refusent une configuration incomplète. Les imports de `@cv/server` sont interdits dans les bundles navigateur. Les images s’exécutent avec un utilisateur non privilégié.
 
+Pour contrôler l’espace bilingue avec Supabase local démarré et ses migrations appliquées, vous pouvez lancer `node scripts/validate-workspace.mjs` après `pnpm build`. Ce script utilise uniquement Supabase aux ports locaux 54321 et 54322. Il crée puis nettoie trois comptes synthétiques, démarre un serveur Web temporaire et simule les pannes sans modifier les services. Il contrôle les rendus, les sessions, l’isolement, les langues invalides et les reprises sur deux sessions du même compte. Il ne vérifie pas le rendu visuel, le clavier ou le lecteur d’écran.
+
+Le contrôle complémentaire `node scripts/validate-workspace.mjs --check-loading` reproduit actuellement un échec : la lecture du profil dans le layout racine retarde l’envoi du chargement initial. AC-6 reste ouvert, voir la [vérification de l’espace bilingue](docs/specs/0003-fondations-visuelles-bilingues/verify.md).
+
 ## Validation sur Railway
 
 Les deux services utilisent la **racine du dépôt** comme contexte de construction. Ne fixez pas `apps/web` ou `apps/worker` comme racine Railway, car les packages communs doivent rester accessibles. Aucun déploiement n'est entrepris sans votre autorisation.

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { changeLocale } from "./actions";
+import { changeLocale, retryWorkspace } from "./actions";
 import { messages, type Locale, type MessageKey } from "./messages";
 import type { WorkspaceState } from "./profile";
 
@@ -17,6 +17,7 @@ export function Workspace({ initial }: { initial: WorkspaceState }) {
   const [failed, setFailed] = useState<Locale | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [pending, startTransition] = useTransition();
+  const inFlight = useRef(false);
   const buttons = useRef<Partial<Record<Locale, HTMLButtonElement | null>>>({});
   const heading = useRef<HTMLHeadingElement>(null);
   const shouldFocus = useRef(false);
@@ -31,23 +32,48 @@ export function Workspace({ initial }: { initial: WorkspaceState }) {
     }
   }, [state]);
   function submit(locale: Locale) {
-    if (pending) return;
-    setFailed(null);
+    if (inFlight.current) return;
+    inFlight.current = true;
     setAnnouncement(
       state.status === "active" ? messages[state.locale].saving : "",
     );
     startTransition(async () => {
-      const result = await changeLocale(locale);
+      let result: WorkspaceState;
+      try {
+        result = await changeLocale(locale);
+      } catch {
+        result = { status: "temporary" };
+      } finally {
+        inFlight.current = false;
+      }
       if (result.status === "temporary") {
         setFailed(locale);
         setAnnouncement("");
       } else {
+        setFailed(null);
         shouldFocus.current = true;
         setState(result);
         setAnnouncement(
           result.status === "active" ? messages[result.locale].saved : "",
         );
       }
+    });
+  }
+  function retry() {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    startTransition(async () => {
+      let result: WorkspaceState;
+      try {
+        result = await retryWorkspace();
+      } catch {
+        result = { status: "temporary" };
+      } finally {
+        inFlight.current = false;
+      }
+      shouldFocus.current =
+        result.status !== "missing" && result.status !== "temporary";
+      setState(result);
     });
   }
   const active = state.status === "active";
@@ -105,7 +131,8 @@ export function Workspace({ initial }: { initial: WorkspaceState }) {
               <button
                 className="product-retry"
                 type="button"
-                onClick={() => window.location.reload()}
+                aria-disabled={pending}
+                onClick={retry}
               >
                 <Bilingual label="retry" />
               </button>
@@ -113,7 +140,7 @@ export function Workspace({ initial }: { initial: WorkspaceState }) {
           </section>
         )}
         <p className="product-announcement" role="status" aria-live="polite">
-          {announcement}
+          {pending && !active ? <Bilingual label="loading" /> : announcement}
         </p>
         {active && failed && (
           <div className="product-error" role="alert">
