@@ -4,7 +4,7 @@ import { webConfig } from "@cv/server/config";
 export async function proxy(request: NextRequest) {
   const config = webConfig();
   let response = NextResponse.next({ request });
-  if (config.enabled || request.nextUrl.pathname === "/espace") {
+  if (config.enabled && request.nextUrl.pathname !== "/espace") {
     const client = createServerClient(
       config.supabaseUrl,
       config.publishableKey,

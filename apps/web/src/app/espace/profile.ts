@@ -1,5 +1,4 @@
 import "server-only";
-import { cache } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Json } from "@cv/contracts/database.types";
 import type { Locale } from "./messages";
@@ -51,4 +50,3 @@ export async function workspaceProfile(
     return { status: "temporary" };
   }
 }
-export const readWorkspaceProfile = cache(() => workspaceProfile());

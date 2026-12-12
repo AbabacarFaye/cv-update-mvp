@@ -41,6 +41,7 @@ let child;
 let relay;
 let fault = null;
 let passed = 0;
+const calls = { auth: 0, sql: 0 };
 const pass = (label) => console.log(`OK ${++passed}: ${label}`);
 const user = (owner, run) =>
   db.begin(async (tx) => {
@@ -77,11 +78,11 @@ async function device(account, expired = false) {
   assert.ok(!error, "Connexion synthétique locale impossible.");
   if (expired) {
     const name = [...jar.keys()][0].replace(/\.\d+$/, "");
-    const session = {
-      ...data.session,
-      expires_at: 1,
-      refresh_token: randomUUID(),
-    };
+    const session = { ...data.session, expires_at: 1 };
+    if (expired === true) {
+      const { error } = await client.auth.signOut({ scope: "local" });
+      assert.ok(!error, "Révocation de la session synthétique impossible.");
+    }
     jar.clear();
     jar.set(
       name,
@@ -168,6 +169,8 @@ try {
       const path = request.url;
       const auth = path.startsWith("/auth/v1/");
       const rpc = path.startsWith("/rest/v1/rpc/");
+      if (auth) calls.auth++;
+      if (rpc) calls.sql++;
       if (fault === "invalidSession" && auth) {
         response.writeHead(400, {
           "content-type": "application/json",
@@ -186,7 +189,8 @@ try {
         response.end('{"message":"local_validation_outage"}');
         return;
       }
-      if (fault === "slow" && rpc) await delay(2000);
+      if ((fault === "slowSql" && rpc) || (fault === "slowAuth" && auth))
+        await delay(2000);
       const chunks = [];
       for await (const chunk of request) chunks.push(chunk);
       const upstream = await fetch(`${config.API_URL}${path}`, {
@@ -260,25 +264,98 @@ try {
     }
     await delay(100);
   }
-  const html = async (cookie = "") => {
-    const response = await fetch(`${origin}/espace`, { headers: { cookie } });
+  const privateHeaders = (response, document = false) => {
     assert.match(response.headers.get("cache-control"), /private.*no-store/);
-    return response.text();
+    assert.match(response.headers.get("cache-control"), /max-age=0/);
+    const variesByCookie = /(?:^|,\s*)Cookie(?:,|$)/i.test(
+      response.headers.get("vary") ?? "",
+    );
+    if (document) {
+      for (const header of [
+        "rsc",
+        "next-router-state-tree",
+        "next-router-prefetch",
+        "next-router-segment-prefetch",
+      ])
+        assert.ok(
+          response.headers
+            .get("vary")
+            .toLowerCase()
+            .split(/,\s*/)
+            .includes(header),
+          `Vary natif absent : ${header}`,
+        );
+    } else {
+      assert.ok(variesByCookie, "Vary: Cookie doit être présent.");
+    }
+    assert.equal(response.headers.get("access-control-allow-origin"), null);
+  };
+  const html = async (cookie = "") => {
+    const before = { ...calls };
+    const response = await fetch(`${origin}/espace`, { headers: { cookie } });
+    assert.equal(response.status, 200);
+    privateHeaders(response, true);
+    const text = await response.text();
+    assert.deepEqual(
+      calls,
+      before,
+      "Le GET initial ne doit appeler ni Auth ni SQL.",
+    );
+    assert.match(text, /<html lang="fr">/);
+    assert.match(text, /<title>Chargement \/ Loading \| CV à jour<\/title>/);
+    assert.match(
+      text,
+      /<p role="status">Chargement.*<span lang="en">Loading<\/span>/,
+    );
+    assert.match(
+      text,
+      /<noscript>.*Activez JavaScript.*<span lang="en">Enable JavaScript/s,
+    );
+    assert.doesNotMatch(text, /Bienvenue dans votre espace|Welcome to your CV/);
+    return text;
+  };
+  const profile = async (cookie = "", expectedStatus = 200) => {
+    const response = await fetch(`${origin}/api/workspace/profile`, {
+      headers: { cookie },
+      cache: "no-store",
+    });
+    privateHeaders(response);
+    assert.equal(response.status, expectedStatus);
+    return response.json();
   };
   const a1 = await device(a),
     a2 = await device(a),
-    b1 = await device(b);
-  assert.match(await html(), /Connexion requise.*Sign in required/);
-  assert.match(await html(a1), /<html lang="en">/);
-  assert.match(await html(a1), /<title>My workspace \| CV à jour<\/title>/);
-  assert.match(await html(b1), /<html lang="fr">/);
-  assert.match(await html(b1), /Bienvenue dans votre espace CV à jour/);
-  assert.match(
-    await html(await device(missing)),
-    /Votre espace n’est pas encore prêt/,
+    b1 = await device(b),
+    missingSession = await device(missing);
+  for (const cookie of ["", a1, a2, b1, missingSession]) await html(cookie);
+  assert.deepEqual(await profile("", 401), { status: "signIn" });
+  assert.deepEqual(await profile(a1), { status: "active", locale: "en" });
+  assert.deepEqual(await profile(b1), { status: "active", locale: "fr" });
+  assert.deepEqual(await profile(missingSession), { status: "missing" });
+  assert.deepEqual(await profile(missingSession), { status: "missing" });
+  assert.equal(
+    (await db`select 1 from public.profiles where user_id=${missing.id}`)
+      .length,
+    0,
   );
+  assert.equal(
+    (
+      await db`select 1 from public.wallets where user_id in (${a.id},${b.id},${missing.id})`
+    ).length,
+    0,
+  );
+  const refreshing = await fetch(`${origin}/api/workspace/profile`, {
+    headers: { cookie: await device(a, "refresh") },
+  });
+  privateHeaders(refreshing);
+  assert.equal(refreshing.status, 200);
+  assert.ok(
+    refreshing.headers.getSetCookie().some((value) => value.startsWith("sb-")),
+    "Le Route Handler doit renouveler les cookies.",
+  );
+  assert.deepEqual(await refreshing.json(), { status: "active", locale: "en" });
   pass(
-    "rendus HTTP français, anglais, anonyme et sans profil, sans cache partagé (AC-1, AC-4, AC-7)",
+    "document bilingue sans appel Auth/SQL, GET du profil isolé avec ses en têtes privés, statuts et cookies renouvelés (AC-1, AC-4, AC-7, AC-8)",
   );
 
   const manifest = JSON.parse(
@@ -311,12 +388,23 @@ try {
     assert.equal(response.status, 200);
     return response.text();
   };
+  const beforeAction = { ...calls };
   assert.match(await action(a1, "changeLocale", ["fr"]), /"locale":"fr"/);
-  assert.match(await html(a2), /<html lang="fr">/);
+  assert.equal(
+    calls.auth - beforeAction.auth,
+    1,
+    "Une seule vérification Auth par l’action, sans doublon dans le proxy.",
+  );
+  assert.equal(
+    calls.sql - beforeAction.sql,
+    1,
+    "Une seule écriture SQL par l’action, sans relecture du layout.",
+  );
+  assert.deepEqual(await profile(a2), { status: "active", locale: "fr" });
   assert.match(await action(a2, "changeLocale", ["en"]), /"locale":"en"/);
   // Ignore a successful response, then retry the first device’s requested choice.
   await action(a1, "changeLocale", ["fr"]);
-  assert.match(await html(a2), /<html lang="fr">/);
+  assert.deepEqual(await profile(a2), { status: "active", locale: "fr" });
   await action(a2, "changeLocale", ["en"]);
   await action(a1, "changeLocale", ["fr"]);
   assert.equal((await read(a.id)).locale, "fr");
@@ -336,7 +424,7 @@ try {
       await action(a1, "changeLocale", ["en"]),
       /"status":"unavailable"/,
     );
-    assert.match(await html(a1), /Espace indisponible/);
+    assert.deepEqual(await profile(a1), { status: "unavailable" });
     assert.equal(
       (await db`select locale from public.profiles where user_id=${a.id}`)[0]
         .locale,
@@ -345,12 +433,13 @@ try {
   }
   await db`delete from public.profiles where user_id=${a.id}`;
   assert.match(await action(a1, "changeLocale", ["en"]), /"status":"missing"/);
-  assert.match(await action(a1, "retryWorkspace", []), /"status":"missing"/);
+  assert.deepEqual(await profile(a1), { status: "missing" });
   await db`insert into public.profiles(user_id,locale) values(${a.id},'en')`;
-  assert.match(await action(a1, "retryWorkspace", []), /"locale":"en"/);
+  assert.deepEqual(await profile(a1), { status: "active", locale: "en" });
   assert.match(await action("", "changeLocale", ["en"]), /"status":"signIn"/);
   const expired = await device(a, true);
-  assert.match(await html(expired), /Connexion requise/);
+  await html(expired);
+  assert.deepEqual(await profile(expired, 401), { status: "signIn" });
   assert.match(
     await action(expired, "changeLocale", ["fr"]),
     /"status":"signIn"/,
@@ -362,9 +451,10 @@ try {
 
   for (const failure of ["auth", "read"]) {
     fault = failure;
-    assert.match(await html(a1), /Accès temporairement indisponible/);
+    await html(a1);
+    assert.deepEqual(await profile(a1, 503), { status: "temporary" });
     fault = null;
-    assert.match(await action(a1, "retryWorkspace", []), /"locale":"en"/);
+    assert.deepEqual(await profile(a1), { status: "active", locale: "en" });
   }
   fault = "writeResponse";
   assert.match(
@@ -373,7 +463,7 @@ try {
   );
   assert.equal((await read(a.id)).locale, "fr");
   fault = null;
-  assert.match(await html(a2), /<html lang="fr">/);
+  assert.deepEqual(await profile(a2), { status: "active", locale: "fr" });
   await action(a2, "changeLocale", ["en"]);
   await action(a1, "changeLocale", ["fr"]);
   assert.equal((await read(a.id)).locale, "fr");
@@ -382,7 +472,8 @@ try {
   );
 
   fault = "invalidSession";
-  assert.match(await html(a1), /Connexion requise/);
+  await html(a1);
+  assert.deepEqual(await profile(a1, 401), { status: "signIn" });
   assert.match(await action(a1, "changeLocale", ["en"]), /"status":"signIn"/);
   assert.equal((await read(a.id)).locale, "fr");
   fault = null;
@@ -391,33 +482,32 @@ try {
   );
 
   if (process.argv.includes("--check-loading")) {
-    fault = "slow";
-    const streaming = await fetch(`${origin}/espace`, {
-      headers: {
-        cookie: a1,
-        "user-agent": "Mozilla/5.0 Chrome/130.0.0.0 Safari/537.36",
-      },
-    });
-    const reader = streaming.body.getReader();
-    const first = new TextDecoder().decode((await reader.read()).value);
-    assert.ok(
-      first.includes("Chargement") &&
-        first.includes("Loading") &&
-        first.includes('role="status"'),
-      "AC-6 : le chargement bilingue n’est pas transmis avant la lecture du profil.",
-    );
-    while (!(await reader.read()).done) {
-      /* Drain the final render. */
+    for (const slow of ["slowAuth", "slowSql"]) {
+      fault = slow;
+      const started = performance.now();
+      await html(a1);
+      const documentTime = performance.now() - started;
+      assert.ok(
+        documentTime < 1500,
+        `Le document attend le service lent (${slow}).`,
+      );
+      const before = { ...calls };
+      const reading = performance.now();
+      assert.deepEqual(await profile(a1), { status: "active", locale: "fr" });
+      assert.ok(
+        performance.now() - reading >= 1900,
+        `La lenteur ${slow} doit réellement être exercée.`,
+      );
+      assert.ok(calls.auth > before.auth && calls.sql > before.sql);
+      fault = null;
+      pass(
+        `document immédiat avec ${slow} à deux secondes, profil lu séparément (AC-8)`,
+      );
     }
-    fault = null;
-    pass(
-      "chargement bilingue transmis avant la lecture du profil (AC-4, AC-6)",
-    );
-  } else {
-    console.log(
-      "AC-6 reste ouvert : --check-loading reproduit le chargement initial absent. Les contrôles au navigateur restent à réaliser.",
-    );
   }
+  console.log(
+    "Le premier accueil, le délai de 15 secondes, les réponses désordonnées, le cache de retour, le clavier et le lecteur d’écran restent à prouver au navigateur.",
+  );
 } finally {
   child?.kill("SIGTERM");
   relay?.closeAllConnections();

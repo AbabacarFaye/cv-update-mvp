@@ -14,6 +14,7 @@ const fr = {
   unavailable: "Espace indisponible",
   temporary: "Accès temporairement indisponible",
   loading: "Chargement",
+  noScript: "Activez JavaScript pour ouvrir votre espace.",
 };
 const en: Record<keyof typeof fr, string> = {
   skip: "Skip to content",
@@ -29,6 +30,7 @@ const en: Record<keyof typeof fr, string> = {
   unavailable: "Workspace unavailable",
   temporary: "Workspace temporarily unavailable",
   loading: "Loading",
+  noScript: "Enable JavaScript to open your workspace.",
 };
 export const messages = { fr, en } satisfies Record<
   Locale,

@@ -72,3 +72,9 @@ Les liens officiels ci dessous ont été consultés le 12 décembre 2026 et sont
 4. `apps/web/src/proxy.ts`, `apps/web/src/lib/supabase.ts`, `apps/web/src/app/espace/actions.ts`, `profile.ts`, `layout.tsx` et `workspace.tsx`, pour le circuit actuel.
 5. `docs/specs/0003-fondations-visuelles-bilingues/verify.md`, pour l’échec reproductible et les limites des preuves existantes.
 6. Documentation locale Next.js `16.4.5`, `dist/docs/01-app/01-getting-started/07-mutating-data.md`, pour la sérialisation des actions serveur depuis le navigateur.
+
+### Précision sur Vary, 12 décembre 2026
+
+La construction du nouveau chargement a permis de contrôler les en têtes réellement envoyés. Next.js `16.4.5` remplace le `Vary: Cookie` du proxy par `rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch` (avec `Accept-Encoding` au transport). Le même essai dans `next.config.ts` produit le même résultat. Source locale : `next/dist/build/templates/app-page-runtime.js`, appel à `routeModule.getVaryHeader()` suivi de `res.setHeader('Vary', varyHeader)`.
+
+Le porteur du projet a accepté de conserver ces valeurs natives sur le document initial, identique pour les sessions et sans lecture de profil. Le GET du profil conserve `Vary: Cookie`, vérifié sur les réponses 200, 401 et 503, et les deux réponses restent privées et sans stockage. Ajouter un serveur intermédiaire ou modifier Next.js uniquement pour rétablir `Cookie` sur ce document uniforme ajouterait une responsabilité sans besoin de variation par compte. Les validations distinguent désormais explicitement ces deux contrats.
